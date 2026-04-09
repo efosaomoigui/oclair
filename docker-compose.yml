@@ -28,6 +28,8 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3000
+
+
       - DATABASE_URL=postgresql://postgres:postgres@oclair-db:5432/oclair_db?schema=public
     depends_on:
       oclair-db:
@@ -38,11 +40,38 @@ services:
     volumes:
       - .:/usr/src/app
       - /usr/src/app/node_modules
+      - /usr/src/app/dist
+
     logging:
       driver: "json-file"
       options:
         max-size: "10m"
         max-file: "3"
+
+  # --- OpenClaw Autonomous Orchestration ---
+  openclaw-service:
+    build:
+      context: ./openclaw-service
+      dockerfile: Dockerfile
+    container_name: openclaw-service
+    command: npm run dev
+    environment:
+      - NODE_ENV=development
+      - BACKEND_URL=http://oclair-app:3000
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+    depends_on:
+      - oclair-app
+    volumes:
+      - ./openclaw-service:/usr/src/app
+      - /usr/src/app/node_modules
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 
 volumes:
   oclair_data:

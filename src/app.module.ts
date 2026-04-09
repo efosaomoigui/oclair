@@ -15,6 +15,8 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { JournalModule } from './modules/journal/journal.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
+import { InternalModule } from './modules/internal/internal.module';
+
 import envConfig from './config/env.config';
 import brokerConfig from './config/broker.config';
 import tradingConfig from './config/trading.config';
@@ -38,10 +40,13 @@ import tradingConfig from './config/trading.config';
     DashboardModule,
     JournalModule,
     AnalyticsModule,
+    InternalModule,
+
     ServeStaticModule.forRoot({
       rootPath: join(process.cwd(), 'public'),
-      exclude: ['/api*'],
+      exclude: ['api'],
     }),
+
   ],
 })
 export class AppModule {}

@@ -6,7 +6,10 @@
 <title>OCLAIR — AI Trading Intelligence</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
 <style>
+
 *{box-sizing:border-box;margin:0;padding:0;}
 :root{
   --bg:#18191a;
@@ -100,8 +103,18 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:13
 /* ── TICKER STRIP ── */
 .ticker-strip{
   background:var(--surface);border-bottom:1px solid var(--border);
-  height:34px;overflow:hidden;display:flex;align-items:center;flex-shrink:0;
+  height:28px;overflow:hidden;display:flex;align-items:center;flex-shrink:0;
 }
+.tradingview-widget-container {
+  transform: scale(0.82);
+  transform-origin: left center;
+  width: 122%; /* (1 / 0.82) * 100 to fill the visual width */
+  height: 100%;
+}
+
+
+
+
 .ticker-scroll{display:flex;gap:0;animation:tickerScroll 28s linear infinite;white-space:nowrap;}
 @keyframes tickerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .tick{display:inline-flex;align-items:center;gap:7px;padding:0 18px;border-right:1px solid var(--border);}
@@ -775,30 +788,33 @@ select.form-input option{background:var(--bg2);}
   </div>
 </div>
 
-<!-- TICKER STRIP -->
 <div class="ticker-strip">
-  <div class="ticker-scroll" id="tickerScroll">
-    <div class="tick"><span class="tick-sym">BTC/USDT</span><span class="tick-price">$68,420</span><span class="tick-chg up">+2.14%</span></div>
-    <div class="tick"><span class="tick-sym">ETH/USDT</span><span class="tick-price">$3,541</span><span class="tick-chg up">+1.87%</span></div>
-    <div class="tick"><span class="tick-sym">EUR/USD</span><span class="tick-price">1.0842</span><span class="tick-chg down">-0.32%</span></div>
-    <div class="tick"><span class="tick-sym">GBP/USD</span><span class="tick-price">1.2634</span><span class="tick-chg down">-0.18%</span></div>
-    <div class="tick"><span class="tick-sym">XAU/USD</span><span class="tick-price">$2,318</span><span class="tick-chg up">+0.74%</span></div>
-    <div class="tick"><span class="tick-sym">NAS100</span><span class="tick-price">18,224</span><span class="tick-chg up">+0.55%</span></div>
-    <div class="tick"><span class="tick-sym">SOL/USDT</span><span class="tick-price">$142.80</span><span class="tick-chg down">-1.22%</span></div>
-    <div class="tick"><span class="tick-sym">USD/JPY</span><span class="tick-price">151.42</span><span class="tick-chg up">+0.29%</span></div>
-    <div class="tick"><span class="tick-sym">BNB/USDT</span><span class="tick-price">$582</span><span class="tick-chg up">+0.91%</span></div>
-    <!-- duplicate for seamless loop -->
-    <div class="tick"><span class="tick-sym">BTC/USDT</span><span class="tick-price">$68,420</span><span class="tick-chg up">+2.14%</span></div>
-    <div class="tick"><span class="tick-sym">ETH/USDT</span><span class="tick-price">$3,541</span><span class="tick-chg up">+1.87%</span></div>
-    <div class="tick"><span class="tick-sym">EUR/USD</span><span class="tick-price">1.0842</span><span class="tick-chg down">-0.32%</span></div>
-    <div class="tick"><span class="tick-sym">GBP/USD</span><span class="tick-price">1.2634</span><span class="tick-chg down">-0.18%</span></div>
-    <div class="tick"><span class="tick-sym">XAU/USD</span><span class="tick-price">$2,318</span><span class="tick-chg up">+0.74%</span></div>
-    <div class="tick"><span class="tick-sym">NAS100</span><span class="tick-price">18,224</span><span class="tick-chg up">+0.55%</span></div>
-    <div class="tick"><span class="tick-sym">SOL/USDT</span><span class="tick-price">$142.80</span><span class="tick-chg down">-1.22%</span></div>
-    <div class="tick"><span class="tick-sym">USD/JPY</span><span class="tick-price">151.42</span><span class="tick-chg up">+0.29%</span></div>
-    <div class="tick"><span class="tick-sym">BNB/USDT</span><span class="tick-price">$582</span><span class="tick-chg up">+0.91%</span></div>
+  <!-- TradingView Widget BEGIN -->
+  <div class="tradingview-widget-container">
+    <div class="tradingview-widget-container__widget"></div>
+    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+    {
+    "symbols": [
+      { "proName": "BINANCE:BTCUSDT", "title": "BTC/USDT" },
+      { "proName": "BINANCE:ETHUSDT", "title": "ETH/USDT" },
+      { "proName": "FX:EURUSD", "title": "EUR/USD" },
+      { "proName": "FX:GBPUSD", "title": "GBP/USD" },
+      { "proName": "OANDA:XAUUSD", "title": "GOLD" },
+      { "proName": "BINANCE:SOLUSDT", "title": "SOL/USDT" },
+      { "proName": "BINANCE:BNBUSDT", "title": "BNB/USDT" },
+      { "proName": "OANDA:NAS100USD", "title": "NAS100" }
+    ],
+    "showSymbolLogo": true,
+    "colorTheme": "dark",
+    "isTransparent": true,
+    "displayMode": "adaptive",
+    "locale": "en"
+  }
+    </script>
   </div>
+  <!-- TradingView Widget END -->
 </div>
+
 
 <!-- LAYOUT -->
 <div class="layout">
@@ -885,10 +901,11 @@ select.form-input option{background:var(--bg2);}
           <div class="sb-agent-ver">v2.4.1 · Active</div>
         </div>
       </div>
-      <div class="sb-row"><span class="sb-row-lbl">Scans today</span><span class="sb-row-val">14</span></div>
-      <div class="sb-row"><span class="sb-row-lbl">Signals</span><span class="sb-row-val" style="color:var(--accent);">4 pending</span></div>
-      <div class="sb-row"><span class="sb-row-lbl">Next scan</span><span class="sb-row-val" id="sidebar-countdown">18:42</span></div>
-      <div class="sb-row"><span class="sb-row-lbl">Mode</span><span class="sb-row-val" style="color:var(--amber);">Manual Approval</span></div>
+      <div class="sb-row"><span class="sb-row-lbl">Scans today</span><span class="sb-row-val" data-field="scans">14</span></div>
+      <div class="sb-row"><span class="sb-row-lbl">Signals</span><span class="sb-row-val" data-field="signals" style="color:var(--accent);">4 pending</span></div>
+      <div class="sb-row"><span class="sb-row-lbl">Next scan</span><span class="sb-row-val" data-field="countdown" id="sidebar-countdown">18:42</span></div>
+      <div class="sb-row"><span class="sb-row-lbl">Mode</span><span class="sb-row-val" data-field="mode" style="color:var(--amber);">Manual Approval</span></div>
+
     </div>
   </div>
 
@@ -902,29 +919,30 @@ select.form-input option{background:var(--bg2);}
       <div class="stats-row" style="margin-top:20px;">
         <div class="scard">
           <div class="scard-lbl">Account Balance</div>
-          <div class="scard-val" style="color:var(--text);">$24,082</div>
+          <div class="scard-val" data-stat="balance" style="color:var(--text);">$24,082</div>
           <div class="scard-chg up">↑ +$842 today</div>
         </div>
         <div class="scard">
           <div class="scard-lbl">Open P&amp;L</div>
-          <div class="scard-val up">+$1,842</div>
+          <div class="scard-val up" data-stat="open-pnl">+$1,842</div>
           <div class="scard-chg up">↑ 2 positions</div>
         </div>
         <div class="scard">
           <div class="scard-lbl">Month P&amp;L</div>
-          <div class="scard-val up">+$3,241</div>
+          <div class="scard-val up" data-stat="month-pnl">+$3,241</div>
           <div class="scard-chg up">↑ +13.5%</div>
         </div>
         <div class="scard">
           <div class="scard-lbl">Win Rate</div>
-          <div class="scard-val" style="color:var(--text);">67%</div>
+          <div class="scard-val" data-stat="winrate" style="color:var(--text);">67%</div>
           <div class="scard-chg flat">Last 30 trades</div>
         </div>
         <div class="scard">
           <div class="scard-lbl">Avg R:R</div>
-          <div class="scard-val" style="color:var(--accent);">2.1:1</div>
+          <div class="scard-val" data-stat="rr" style="color:var(--accent);">2.1:1</div>
           <div class="scard-chg flat">Target: 2.0:1</div>
         </div>
+
       </div>
 
       <!-- Main dash grid -->
@@ -947,42 +965,20 @@ select.form-input option{background:var(--bg2);}
               </div>
             </div>
             <!-- Chart iframe placeholder styled like FB embedded content -->
-            <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;height:300px;display:flex;align-items:center;justify-content:center;position:relative;">
-              <svg width="100%" height="100%" viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#00c4a1" stop-opacity=".2"/>
-                    <stop offset="100%" stop-color="#00c4a1" stop-opacity="0"/>
-                  </linearGradient>
-                </defs>
-                <!-- Grid lines -->
-                <line x1="0" y1="60" x2="700" y2="60" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
-                <line x1="0" y1="120" x2="700" y2="120" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
-                <line x1="0" y1="180" x2="700" y2="180" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
-                <line x1="0" y1="240" x2="700" y2="240" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
-                <!-- Price labels -->
-                <text x="8" y="58" fill="#65676b" font-size="9" font-family="JetBrains Mono">$70k</text>
-                <text x="8" y="118" fill="#65676b" font-size="9" font-family="JetBrains Mono">$69k</text>
-                <text x="8" y="178" fill="#65676b" font-size="9" font-family="JetBrains Mono">$68k</text>
-                <text x="8" y="238" fill="#65676b" font-size="9" font-family="JetBrains Mono">$67k</text>
-                <!-- Chart fill -->
-                <path d="M40,240 Q80,220 120,210 Q160,195 200,180 Q240,165 280,160 Q320,155 360,145 Q400,130 440,120 Q480,108 520,95 Q560,82 600,70 Q640,60 680,50 L680,280 L40,280 Z" fill="url(#chartGrad)"/>
-                <!-- Chart line -->
-                <path d="M40,240 Q80,220 120,210 Q160,195 200,180 Q240,165 280,160 Q320,155 360,145 Q400,130 440,120 Q480,108 520,95 Q560,82 600,70 Q640,60 680,50" fill="none" stroke="#00c4a1" stroke-width="2" stroke-linecap="round"/>
-                <!-- OB zone -->
-                <rect x="180" y="160" width="90" height="28" fill="rgba(0,196,161,.1)" stroke="rgba(0,196,161,.4)" stroke-width="1" rx="2"/>
-                <text x="188" y="172" fill="#00c4a1" font-size="8" font-family="JetBrains Mono">OB ZONE</text>
-                <!-- Entry arrow -->
-                <circle cx="310" cy="151" r="5" fill="var(--amber)" opacity=".9"/>
-                <text x="316" y="148" fill="var(--amber)" font-size="9" font-family="JetBrains Mono">ENTRY</text>
-                <!-- Time labels -->
-                <text x="100" y="292" fill="#65676b" font-size="8" font-family="JetBrains Mono">6 Mar</text>
-                <text x="250" y="292" fill="#65676b" font-size="8" font-family="JetBrains Mono">16 Mar</text>
-                <text x="400" y="292" fill="#65676b" font-size="8" font-family="JetBrains Mono">26 Mar</text>
-                <text x="560" y="292" fill="#65676b" font-size="8" font-family="JetBrains Mono">2 Apr</text>
-              </svg>
-              <div style="position:absolute;top:10px;right:12px;font-size:10px;color:var(--text3);font-family:var(--font-mono);">LIVE CHART — EMBED TRADINGVIEW WIDGET HERE</div>
+            <div id="main-chart-container" style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;height:400px;position:relative;width:100%;">
+              <div id="main-chart" style="width:100%;height:100%;"></div>
+              <div id="chart-overlay-info" style="position:absolute;top:10px;right:12px;font-size:10px;color:var(--text3);font-family:var(--font-mono);z-index:10;pointer-events:none;">OCLAIR LIVE FEED</div>
             </div>
+
+            <div id="thought-feed" style="max-height:160px;overflow-y:auto;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-top:10px;display:none;">
+              <div id="thought-header" style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+                <span>OpenClaw — Analysis Sequence</span>
+                <span class="live-dot" style="width:6px;height:6px;"></span>
+              </div>
+              <div id="thought-lines"></div>
+            </div>
+
+
           </div>
 
           <!-- Live Signal Feed -->
@@ -994,58 +990,10 @@ select.form-input option{background:var(--bg2);}
               </div>
               <button class="btn btn-ghost btn-sm" onclick="nav('signals',null)">See all signals</button>
             </div>
-            <div class="signal-feed">
-              <div class="signal-item pending">
-                <div><div class="sig-ticker">BTCUSDT</div><div class="sig-tf">4H · London Open</div></div>
-                <div class="sig-middle">
-                  <div class="sig-setup">OB Pullback — Long</div>
-                  <div class="sig-details">
-                    <div class="sig-d">Entry: <span>$68,210</span></div>
-                    <div class="sig-d">SL: <span style="color:var(--red);">$67,490</span></div>
-                    <div class="sig-d">TP: <span style="color:var(--green);">$69,850</span></div>
-                    <div class="sig-d">RR: <span>2.2:1</span></div>
-                  </div>
-                </div>
-                <div class="sig-actions">
-                  <span class="badge badge-amber">74%</span>
-                  <button class="btn btn-approve btn-xs" onclick="approveSignal(this)">Approve</button>
-                  <button class="btn btn-reject btn-xs">Reject</button>
-                </div>
-              </div>
-              <div class="signal-item approve">
-                <div><div class="sig-ticker">XAUUSD</div><div class="sig-tf">1D · New York</div></div>
-                <div class="sig-middle">
-                  <div class="sig-setup">FVG Fill — Long</div>
-                  <div class="sig-details">
-                    <div class="sig-d">Entry: <span>$2,301</span></div>
-                    <div class="sig-d">SL: <span style="color:var(--red);">$2,284</span></div>
-                    <div class="sig-d">TP: <span style="color:var(--green);">$2,338</span></div>
-                    <div class="sig-d">RR: <span>2.1:1</span></div>
-                  </div>
-                </div>
-                <div class="sig-actions">
-                  <span class="badge badge-green">82%</span>
-                  <span class="badge badge-green">APPROVED</span>
-                </div>
-              </div>
-              <div class="signal-item pending">
-                <div><div class="sig-ticker">ETHUSDT</div><div class="sig-tf">4H · London Open</div></div>
-                <div class="sig-middle">
-                  <div class="sig-setup">FVG Fill — Long</div>
-                  <div class="sig-details">
-                    <div class="sig-d">Entry: <span>$3,498</span></div>
-                    <div class="sig-d">SL: <span style="color:var(--red);">$3,440</span></div>
-                    <div class="sig-d">TP: <span style="color:var(--green);">$3,612</span></div>
-                    <div class="sig-d">RR: <span>1.9:1</span></div>
-                  </div>
-                </div>
-                <div class="sig-actions">
-                  <span class="badge badge-blue">66%</span>
-                  <button class="btn btn-approve btn-xs" onclick="approveSignal(this)">Approve</button>
-                  <button class="btn btn-reject btn-xs">Reject</button>
-                </div>
-              </div>
+            <div class="signal-feed" id="main-signal-feed">
+              <div class="sym-empty" style="padding:40px 0;opacity:.5;">Scanning markets for signals...</div>
             </div>
+
           </div>
         </div>
 
@@ -1455,14 +1403,26 @@ select.form-input option{background:var(--bg2);}
     <!-- ── CHAT PAGE ── -->
     <div class="page" id="page-chat">
       <div class="ph" style="margin-top:20px;"><div class="ph-left"><h1>Chat</h1><p>Direct conversation with OpenClaw agent</p></div></div>
-      <div class="card">
-        <div class="chat-deferred">
-          <div class="chat-deferred-icon">💬</div>
-          <div style="font-size:16px;font-weight:700;color:var(--text2);">Chat interface coming soon</div>
-          <div style="font-size:12px;text-align:center;max-width:320px;line-height:1.6;color:var(--text3);">OpenClaw chat integration is in development. Interact via Telegram notifications or the approval workflow.</div>
-          <button class="btn btn-ghost btn-sm" style="margin-top:8px;">Connect Telegram</button>
+      <div class="card" style="display:flex;flex-direction:column;height:calc(100vh - 180px);padding:0;overflow:hidden;background:var(--bg1);">
+        <div id="chat-messages" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <!-- Messages will be injected here -->
+          <div style="display:flex;gap:12px;align-items:flex-start;max-width:85%;">
+            <div style="width:32px;height:32px;background:var(--accent-dim);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="var(--accent)" stroke-width="1.8"><circle cx="10" cy="10" r="8"/><path d="M10 6v4l3 3"/></svg>
+            </div>
+            <div style="padding:12px 14px;background:var(--bg2);border-radius:12px;border-top-left-radius:2px;font-size:13px;line-height:1.5;color:var(--text2);">
+              Hello! I am <strong>OpenClaw</strong>, your autonomous trading intelligence. I'm currently monitoring 10 tickers across Forex and Crypto. How can I help you today?
+            </div>
+          </div>
+        </div>
+        <div style="padding:12px 16px;background:var(--surface);border-top:1px solid var(--border);display:flex;gap:10px;align-items:center;">
+          <input type="text" id="chat-input" class="form-input" placeholder="Message OpenClaw..." style="flex:1;height:40px;background:var(--bg1);">
+          <button class="btn btn-primary" id="chat-send" style="height:40px;padding:0 20px;">
+            <svg viewBox="0 0 16 16" fill="currentColor" style="width:14px;height:14px;"><path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.109z"/></svg>
+          </button>
         </div>
       </div>
+
     </div>
 
     <!-- ── SETTINGS PAGE ── -->
@@ -1603,7 +1563,8 @@ select.form-input option{background:var(--bg2);}
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('researchModal')">Cancel</button>
       <button class="btn btn-ghost" onclick="closeModal('researchModal')">Save as reference</button>
-      <button class="btn btn-primary" onclick="closeModal('researchModal')">Extract &amp; Apply rules</button>
+      <button class="btn btn-primary" onclick="extractResearch()">Extract &amp; Apply rules</button>
+
     </div>
   </div>
 </div>
@@ -1655,7 +1616,30 @@ document.querySelectorAll('.modal-overlay').forEach(o => {
   o.addEventListener('click', e => { if(e.target === o) o.classList.remove('open'); });
 });
 
-// ── FILTER TABS ──
+// ── RESEARCH EXTRACTOR ──
+async function extractResearch() {
+  const modal = document.getElementById('researchModal');
+  const payload = {
+    sourceType: modal.querySelector('select').value,
+    url: modal.querySelector('input').value,
+    content: modal.querySelector('textarea').value,
+    applyToPlaybook: modal.querySelectorAll('select')[1].value
+  };
+
+  try {
+    const res = await fetch('/api/research/extract', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const result = await res.json();
+    alert('Analysis complete: ' + (result.summary || 'Rules extracted and applied to playbook.'));
+    closeModal('researchModal');
+  } catch (e) {
+    console.error('[Research] Extraction failed:', e);
+  }
+}
+
 document.querySelectorAll('.filter-tab').forEach(tab => {
   tab.addEventListener('click', () => {
     tab.closest('.trade-filters').querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
@@ -1680,25 +1664,33 @@ function selectBroker(el, name) {
 }
 
 // ── APPROVE SIGNAL ──
-function approveSignal(btn) {
-  const item = btn.closest('.signal-item') || btn.closest('tr');
-  if (item) {
-    const badge = item.querySelector('.badge');
-    if (badge && !badge.classList.contains('badge-green')) {
-      badge.className = 'badge badge-green';
-      badge.textContent = 'APPROVED';
-    }
-    const actions = item.querySelectorAll('.btn-approve, .btn-reject');
-    actions.forEach(a => a.remove());
+async function approveSignal(id) {
+  try {
+    const res = await fetch(`/api/signals/${id}/approve`, { method: 'POST' });
+    const data = await res.json();
+    console.log('[Signals] Approved:', id);
+    // Real updates would come back via WS channel 'signal'
+  } catch (e) {
+    console.error('[Signals] Failed to approve:', e);
   }
 }
 
 // ── KILL SWITCH ──
-function toggleKill() {
+async function toggleKill() {
   const btn = document.querySelector('.kill-btn');
-  btn.style.background = btn.dataset.active ? '' : 'rgba(228,30,63,.25)';
-  btn.dataset.active = btn.dataset.active ? '' : '1';
+  const isActive = btn.dataset.active === '1';
+  const endpoint = isActive ? '/api/agent/resume' : '/api/agent/kill';
+  
+  try {
+    const res = await fetch(endpoint, { method: 'POST' });
+    const data = await res.json();
+    btn.dataset.active = data.killed ? '1' : '';
+    btn.style.background = data.killed ? 'rgba(228,30,63,.35)' : '';
+  } catch (e) {
+    console.error('[KillSwitch] Failed:', e);
+  }
 }
+
 
 // ── COUNTDOWN ──
 let secs = 18*60+42;
@@ -1903,6 +1895,11 @@ function selectSym(sym, inputId, selectedId, dropdownId, caretId) {
   if (dd) dd.classList.remove('open');
   const ct = document.getElementById(caretId);
   if (ct) ct.classList.remove('rotated');
+
+  // TRIGGER CHART UPDATE
+  if (window.chartController) {
+    window.chartController.changeSymbol(sym);
+  }
 }
 
 function buildInterval(triggerId, dropdownId, arrowId, labelId) {
@@ -1925,10 +1922,16 @@ function buildInterval(triggerId, dropdownId, arrowId, labelId) {
     btn.addEventListener('click', () => {
       dropdown.querySelectorAll('.intv-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      if (label) label.textContent = btn.dataset.v;
+      const val = btn.dataset.v;
+      if (label) label.textContent = val;
       open = false;
       dropdown.classList.remove('open');
       if (arrow) arrow.classList.remove('rotated');
+
+      // TRIGGER CHART UPDATE
+      if (window.chartController) {
+        window.chartController.changeInterval(val);
+      }
     });
   });
 
@@ -1941,9 +1944,409 @@ function buildInterval(triggerId, dropdownId, arrowId, labelId) {
   });
 }
 
+// ── CHART CONTROLLER ──
+class OclairChart {
+  constructor(containerId) {
+    this.container = document.getElementById(containerId);
+    if (!this.container) return;
+    
+    this.chart = LightweightCharts.createChart(this.container, {
+      layout: {
+        background: { type: 'solid', color: '#18191a' },
+        textColor: '#b0b3b8',
+        fontSize: 11,
+      },
+      grid: {
+        vertLines: { color: 'rgba(255, 255, 255, 0.04)' },
+        horzLines: { color: 'rgba(255, 255, 255, 0.04)' },
+      },
+      crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+      timeScale: { borderColor: 'rgba(255, 255, 255, 0.1)', timeVisible: true, secondsVisible: false },
+    });
+
+
+    this.candleSeries = this.chart.addCandlestickSeries({
+      upColor: '#00c4a1', downColor: '#e41e3f', borderVisible: false,
+      wickUpColor: '#00c4a1', wickDownColor: '#e41e3f',
+    });
+
+    // LOAD PERSISTENCE
+    this.symbol = localStorage.getItem('oclair_symbol') || 'BTC/USDT';
+    this.interval = localStorage.getItem('oclair_interval') || '4H';
+
+    // Update UI labels to match persistence
+    if (document.getElementById('selectedSymbol')) document.getElementById('selectedSymbol').textContent = this.symbol;
+    if (document.getElementById('intvLabel')) document.getElementById('intvLabel').textContent = this.interval;
+
+    window.addEventListener('resize', () => {
+      this.chart.applyOptions({ width: this.container.clientWidth });
+    });
+
+    this.loadMockData();
+  }
+
+  loadMockData() {
+    const data = [];
+    let time = Math.floor(Date.now() / 1000) - 100 * 24 * 60 * 60;
+    let price = this.symbol.includes('BTC') ? 65000 : 1.08;
+    const volatility = this.symbol.includes('BTC') ? 500 : 0.002;
+    
+    for (let i = 0; i < 100; i++) {
+        const open = price + (Math.random() - 0.5) * volatility;
+        const high = open + Math.random() * (volatility * 0.6);
+        const low = open - Math.random() * (volatility * 0.6);
+        const close = price + (Math.random() - 0.5) * volatility;
+        data.push({ time: time, open, high, low, close });
+        time += 4 * 60 * 60;
+        price = close;
+    }
+    this.candleSeries.setData(data);
+  }
+
+  updateBar(bar) {
+    this.candleSeries.update(bar);
+  }
+
+  // ── ANNOTATION LAYER ──
+  addAnnotation(msg) {
+    if (!this.annotationRefs) this.annotationRefs = [];
+
+    if (msg.type === 'marker') {
+      const currentMarkers = this.candleSeries.markers() || [];
+      this.candleSeries.setMarkers([...currentMarkers, {
+        time: msg.timeStart,
+        position: msg.kind === 'entry' ? 'belowBar' : 'aboveBar',
+        color: msg.color,
+        shape: msg.kind === 'entry' ? 'arrowUp' : 'arrowDown',
+        text: msg.label
+      }]);
+    }
+
+    if (msg.type === 'line') {
+      const line = this.candleSeries.createPriceLine({
+        price: msg.priceHigh,
+        color: msg.color,
+        lineWidth: 1,
+        lineStyle: (msg.kind === 'sl' || msg.kind === 'tp') ? 2 : 0,
+        axisLabelVisible: true,
+        title: msg.label
+      });
+      this.annotationRefs.push(line);
+    }
+    
+    // Zones (OB, FVG) - Using a dedicated Area Series for shading
+    if (msg.type === 'zone') {
+       const zoneSeries = this.chart.addAreaSeries({
+         topColor: msg.color.replace(')', ', 0.2)').replace('rgb', 'rgba'),
+         bottomColor: 'transparent',
+         lineColor: msg.color,
+         lineWidth: 1,
+         priceLineVisible: false,
+       });
+       // Mock a rectangle via 2 data points
+       zoneSeries.setData([
+         { time: msg.timeStart, value: msg.priceHigh },
+         { time: msg.timeEnd, value: msg.priceHigh }
+       ]);
+       this.annotationRefs.push(zoneSeries);
+    }
+  }
+
+  clearAnnotations() {
+    if (this.annotationRefs) {
+      this.annotationRefs.forEach(ref => {
+        try { this.candleSeries.removePriceLine(ref); } catch(e) {}
+        try { this.chart.removeSeries(ref); } catch(e) {}
+      });
+      this.annotationRefs = [];
+      this.candleSeries.setMarkers([]);
+    }
+  }
+
+  changeSymbol(sym) {
+    this.symbol = sym;
+    localStorage.setItem('oclair_symbol', sym);
+    this.clearAnnotations();
+    this.loadMockData();
+    // WS subscription would happen here in a real scenario
+  }
+
+  changeInterval(intv) {
+    this.interval = intv;
+    localStorage.setItem('oclair_interval', intv);
+    this.loadMockData();
+  }
+}
+
+// ── SIGNAL CONTROLLER ──
+class SignalController {
+  constructor(containerId) {
+    this.container = document.getElementById(containerId);
+  }
+
+  render(signals) {
+    if (!this.container) return;
+    if (!signals.length) {
+      this.container.innerHTML = '<div class="sym-empty" style="padding:40px 0;opacity:.5;">Scanning markets for signals...</div>';
+      return;
+    }
+    this.container.innerHTML = '';
+    signals.forEach(sig => this.append(sig));
+  }
+
+  append(sig) {
+    const item = document.createElement('div');
+    item.className = `signal-item ${sig.status || 'pending'}`;
+    item.id = `sig-${sig.id}`;
+    
+    const isApproved = sig.status === 'approve';
+    const statusBadge = isApproved ? '<span class="badge badge-green">APPROVED</span>' : '';
+    const actions = isApproved ? '' : `
+      <button class="btn btn-approve btn-xs" onclick="approveSignal('${sig.id}')">Approve</button>
+      <button class="btn btn-reject btn-xs">Reject</button>
+    `;
+
+    item.innerHTML = `
+      <div><div class="sig-ticker">${sig.symbol}</div><div class="sig-tf">${sig.timeframe} · ${sig.session}</div></div>
+      <div class="sig-middle">
+        <div class="sig-setup">${sig.setup} — ${sig.direction}</div>
+        <div class="sig-details">
+          <div class="sig-d">Entry: <span>${typeof sig.entry === 'number' ? '$'+sig.entry.toLocaleString() : sig.entry}</span></div>
+          <div class="sig-d">SL: <span style="color:var(--red);">${typeof sig.sl === 'number' ? '$'+sig.sl.toLocaleString() : sig.sl}</span></div>
+          <div class="sig-d">TP: <span style="color:var(--green);">${typeof sig.tp === 'number' ? '$'+sig.tp.toLocaleString() : sig.tp}</span></div>
+          <div class="sig-d">RR: <span>${sig.rr}:1</span></div>
+        </div>
+      </div>
+      <div class="sig-actions">
+        <span class="badge ${sig.confidence > 70 ? 'badge-amber' : 'badge-blue'}">${sig.confidence}%</span>
+        ${statusBadge}
+        ${actions}
+      </div>
+    `;
+    this.container.prepend(item);
+  }
+}
+
+
+// ── CHAT CONTROLLER ──
+class ChatController {
+  constructor(inputId, sendId, messagesId) {
+    this.input = document.getElementById(inputId);
+    this.sendBtn = document.getElementById(sendId);
+    this.messages = document.getElementById(messagesId);
+
+    if (this.sendBtn) {
+      this.sendBtn.addEventListener('click', () => this.sendMessage());
+    }
+    if (this.input) {
+      this.input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') this.sendMessage();
+      });
+    }
+  }
+
+  async sendMessage() {
+    const text = this.input.value.trim();
+    if (!text) return;
+
+    this.appendMessage('user', text);
+    this.input.value = '';
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, symbol: window.chartController?.symbol })
+      });
+      const data = await res.json();
+      if (data.reply) this.appendMessage('openclaw', data.reply);
+    } catch (e) {
+      console.error('[Chat] Failed to send:', e);
+    }
+  }
+
+
+  appendMessage(role, text) {
+    const wrap = document.createElement('div');
+    const isUser = role === 'user';
+    wrap.style.cssText = `display:flex;gap:12px;align-items:flex-start;max-width:85%;${isUser ? 'align-self:flex-end;flex-direction:row-reverse;' : ''}`;
+
+    const icon = isUser ? '' : `
+      <div style="width:32px;height:32px;background:var(--accent-dim);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="var(--accent)" stroke-width="1.8"><circle cx="10" cy="10" r="8"/><path d="M10 6v4l3 3"/></svg>
+      </div>`;
+
+    const bubbleStyle = isUser 
+      ? 'background:var(--blue-dim);border-top-right-radius:2px;color:var(--text);' 
+      : 'background:var(--bg2);border-top-left-radius:2px;color:var(--text2);';
+
+    wrap.innerHTML = `
+      ${icon}
+      <div style="padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5;${bubbleStyle}">
+        ${text}
+      </div>
+    `;
+
+    this.messages.appendChild(wrap);
+    this.messages.scrollTop = this.messages.scrollHeight;
+  }
+}
+
+// ── STATS CONTROLLER ──
+class StatsController {
+  constructor() {
+    this.elements = {};
+    document.querySelectorAll('[data-stat]').forEach(el => {
+      this.elements[el.dataset.stat] = el;
+    });
+  }
+
+  update(data) {
+    Object.keys(data).forEach(key => {
+      const el = this.elements[key];
+      if (!el) return;
+      
+      if (key === 'balance') el.textContent = `$${data[key].toLocaleString()}`;
+      else if (key.includes('pnl')) {
+        el.textContent = `${data[key] >= 0 ? '+' : ''}$${data[key].toLocaleString()}`;
+        el.className = `scard-val ${data[key] >= 0 ? 'up' : 'down'}`;
+      } else if (key === 'winrate') {
+        el.textContent = `${data[key]}%`;
+      } else if (key === 'rr') {
+        el.textContent = `${data[key]}:1`;
+      }
+    });
+
+    // Sidebar sync
+    if (data.scans !== undefined) {
+      const scanEl = document.querySelector('[data-field="scans"]');
+      if (scanEl) scanEl.textContent = data.scans;
+    }
+    if (data.pendingSignals !== undefined) {
+      const sigEl = document.querySelector('[data-field="signals"]');
+      if (sigEl) sigEl.textContent = `${data.pendingSignals} pending`;
+    }
+  }
+}
+
+// ── THOUGHT FEED ──
+const ThoughtFeed = {
+  append(msg) {
+    const feed = document.getElementById('thought-feed');
+    const lines = document.getElementById('thought-lines');
+    const header = document.getElementById('thought-header');
+    if (!feed || !lines) return;
+
+    feed.style.display = 'block';
+    if (msg.step === msg.total && header) {
+      header.querySelector('span').textContent = 'OpenClaw — Scan Complete';
+    } else if (header) {
+      header.querySelector('span').textContent = 'OpenClaw — Analysis Sequence';
+    }
+
+    const line = document.createElement('div');
+    line.style.cssText = `font-size:11px; font-family:var(--font-mono); padding:4px 0; border-bottom:1px solid var(--border);
+      color:${msg.level === 'warn' ? 'var(--amber)' : msg.level === 'success' ? 'var(--accent)' : msg.level === 'error' ? 'var(--red)' : 'var(--text2)'};`;
+    line.textContent = `[${msg.step}/${msg.total}] ${msg.text}`;
+    
+    lines.appendChild(line);
+    line.scrollIntoView({ behavior: 'smooth' });
+  }
+};
+
+
+
+
+// ── CENTRAL WS MANAGER ──
+const WS = (() => {
+  let handlers = {};
+  const socket = io();
+
+  socket.on('connect', () => {
+    console.log('[WS] Central session established');
+    document.querySelector('.live-dot').style.background = '#00c4a1';
+  });
+
+  socket.on('disconnect', () => {
+    console.warn('[WS] Connection lost');
+    document.querySelector('.live-dot').style.background = '#e41e3f';
+  });
+
+  // Fan-out routing
+  const channels = ['bar.update', 'annotation', 'thought', 'signal', 'account.update', 'chat.push', 'agent_status'];
+  channels.forEach(ch => {
+    socket.on(ch, (data) => {
+      (handlers[ch] || []).forEach(fn => fn(data));
+    });
+  });
+
+  return {
+    on: (ch, fn) => {
+      handlers[ch] = handlers[ch] || [];
+      handlers[ch].push(fn);
+    },
+    emit: (ch, data) => socket.emit(ch, data)
+  };
+})();
+
+
+
 // ── INITIALIZE ──
-buildSearch('symInput','symDropdown','catBar','brokerBar','symResults','resultCount','symCaret','selectedSymbol');
-buildInterval('intvTrigger','intvDropdown','intvArrow','intvLabel');
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('[Oclair] DOM content loaded. Initializing...');
+  buildSearch('symInput','symDropdown','catBar','brokerBar','symResults','resultCount','symCaret','selectedSymbol');
+  buildInterval('intvTrigger','intvDropdown','intvArrow','intvLabel');
+
+  // Controllers initialization
+  setTimeout(() => {
+    try {
+      window.chartController = new OclairChart('main-chart');
+      window.chatController = new ChatController('chat-input', 'chat-send', 'chat-messages');
+      window.statsController = new StatsController();
+      window.signalController = new SignalController('main-signal-feed');
+      console.log('[Oclair] Intelligence systems initialized.');
+      
+      // Wire WS handlers
+      WS.on('bar.update', (bar) => window.chartController.updateBar(bar));
+      WS.on('annotation', (ann) => window.chartController.addAnnotation(ann));
+      WS.on('thought', (th) => ThoughtFeed.append(th));
+      WS.on('account.update', (data) => window.statsController.update(data));
+      WS.on('signal', (data) => {
+        if (data.action === 'new') window.signalController.append(data.signal);
+      });
+
+      // INITIAL DATA LOAD
+      (async () => {
+        try {
+          const res = await fetch('/api/signals?status=pending');
+          const signals = await res.json();
+          window.signalController.render(signals);
+
+          const accRes = await fetch('/api/account');
+          const accData = await accRes.json();
+          window.statsController.update(accData);
+        } catch (e) { console.warn('[Init] Initial data fetch failed', e); }
+      })();
+
+      // Secondary forced resize to ensure proper dimensions
+
+      setTimeout(() => {
+        if (window.chartController && window.chartController.chart) {
+            window.chartController.chart.timeScale().fitContent();
+            window.chartController.chart.applyOptions({ width: document.getElementById('main-chart').clientWidth });
+        }
+      }, 500);
+    } catch (e) {
+      console.error('[Oclair] Initialization failure:', e);
+    }
+  }, 300);
+});
+
+
 </script>
+
+
+
+
 </body>
 </html>

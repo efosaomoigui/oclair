@@ -1,0 +1,696 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#18191a;--bg1:#242526;--bg2:#3a3b3c;--bg3:#4e4f50;
+  --surface:#242526;--surface2:#3a3b3c;
+  --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.15);
+  --accent:#00c4a1;--accent-dim:rgba(0,196,161,0.15);--accent-glow:rgba(0,196,161,0.08);
+  --blue:#1877f2;--blue-dim:rgba(24,119,242,0.15);
+  --amber:#e8a317;--amber-dim:rgba(232,163,23,0.15);
+  --red:#e41e3f;--red-dim:rgba(228,30,63,0.15);
+  --green:#42b883;--green-dim:rgba(66,184,131,0.15);
+  --purple:#9c5cf7;--purple-dim:rgba(156,92,247,0.15);
+  --text:#e4e6eb;--text2:#b0b3b8;--text3:#65676b;--text4:#8a8d91;
+  --font:'Inter',sans-serif;--font-mono:'JetBrains Mono',monospace;
+  --radius:8px;--radius-lg:12px;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px;padding:0;margin:0;}
+
+.demo-wrap{background:var(--bg);min-height:100vh;padding:0;}
+
+.topbar{
+  height:56px;background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 16px;gap:12px;
+  box-shadow:0 2px 4px rgba(0,0,0,.3);
+}
+.logo{display:flex;align-items:center;gap:10px;min-width:200px;}
+.logo-mark{width:36px;height:36px;background:linear-gradient(135deg,#00c4a1,#00a896);border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.logo-name{font-size:16px;font-weight:700;color:var(--text);letter-spacing:-.01em;}
+.logo-sub{font-size:10px;color:var(--text3);font-family:var(--font-mono);letter-spacing:.05em;}
+
+.tb-center{flex:1;display:flex;align-items:center;gap:8px;}
+
+.tb-nav-btn{
+  display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius);
+  font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;
+  transition:background .15s,color .15s;border:none;background:transparent;
+}
+.tb-nav-btn:hover{background:var(--bg2);color:var(--text);}
+.tb-nav-btn.active{background:var(--accent-glow);color:var(--accent);}
+
+.tb-right{display:flex;align-items:center;gap:8px;margin-left:auto;}
+
+.live-pill{
+  display:flex;align-items:center;gap:6px;background:var(--bg2);
+  border:1px solid var(--border);padding:5px 11px;border-radius:20px;
+  font-size:11px;color:var(--text2);font-family:var(--font-mono);
+}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1.8s infinite;}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,196,161,.5)}50%{opacity:.7;box-shadow:0 0 0 5px rgba(0,196,161,0)}}
+
+.kill-btn{
+  display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:var(--radius);
+  font-size:11px;font-weight:600;color:var(--red);background:var(--red-dim);
+  border:1px solid rgba(228,30,63,.3);cursor:pointer;
+}
+.kill-dot{width:6px;height:6px;border-radius:50%;background:var(--red);}
+
+.components-area{
+  display:flex;align-items:flex-start;gap:32px;padding:32px 24px;flex-wrap:wrap;
+}
+
+.component-block{display:flex;flex-direction:column;gap:8px;}
+.component-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding:0 2px;}
+
+/* ── SYMBOL SEARCH ── */
+.sym-search-wrap{position:relative;width:340px;}
+.sym-search-trigger{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:0 10px 0 11px;height:36px;
+  cursor:pointer;transition:border-color .15s;
+}
+.sym-search-trigger.open{border-color:var(--accent);background:var(--bg2);}
+.sym-search-trigger:hover{border-color:rgba(255,255,255,.22);}
+.sym-trigger-icon{width:14px;height:14px;stroke:var(--text3);fill:none;stroke-width:2;flex-shrink:0;}
+.sym-trigger-input{
+  flex:1;background:transparent;border:none;outline:none;
+  color:var(--text);font-size:13px;font-family:var(--font);
+  caret-color:var(--accent);
+}
+.sym-trigger-input::placeholder{color:var(--text3);}
+.sym-trigger-right{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.sym-kbd{
+  font-size:10px;font-family:var(--font-mono);color:var(--text3);
+  background:var(--bg3);border:1px solid rgba(255,255,255,.08);
+  padding:2px 6px;border-radius:4px;
+}
+.sym-caret{width:12px;height:12px;stroke:var(--text3);fill:none;stroke-width:2;transition:transform .2s;}
+.sym-caret.rotated{transform:rotate(180deg);}
+
+.sym-dropdown{
+  position:absolute;top:calc(100% + 6px);left:0;right:0;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--radius-lg);box-shadow:0 8px 32px rgba(0,0,0,.55);
+  z-index:500;overflow:hidden;display:none;
+}
+.sym-dropdown.open{display:block;}
+
+.sym-cat-bar{
+  display:flex;align-items:center;gap:4px;padding:10px 10px 0;
+  overflow-x:auto;scrollbar-width:none;
+}
+.sym-cat-bar::-webkit-scrollbar{display:none;}
+.sym-cat{
+  display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:6px;
+  font-size:11px;font-weight:500;color:var(--text3);cursor:pointer;
+  transition:all .12s;white-space:nowrap;border:1px solid transparent;
+  background:transparent;
+}
+.sym-cat:hover{background:var(--bg2);color:var(--text);}
+.sym-cat.active{background:var(--accent-dim);color:var(--accent);border-color:rgba(0,196,161,.25);}
+.sym-cat-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+
+.sym-broker-bar{
+  display:flex;align-items:center;gap:6px;padding:8px 10px 0;
+  border-bottom:1px solid var(--border);padding-bottom:10px;
+  overflow-x:auto;scrollbar-width:none;
+}
+.sym-broker-bar::-webkit-scrollbar{display:none;}
+.broker-chip{
+  display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;
+  font-size:10px;font-weight:600;color:var(--text2);cursor:pointer;
+  border:1px solid var(--border);background:var(--bg2);
+  transition:all .12s;white-space:nowrap;font-family:var(--font-mono);
+}
+.broker-chip:hover{border-color:var(--border2);color:var(--text);}
+.broker-chip.active{border-color:var(--accent);color:var(--accent);background:var(--accent-glow);}
+.broker-dot{width:5px;height:5px;border-radius:50%;}
+
+.sym-results{max-height:260px;overflow-y:auto;padding:6px 0;}
+.sym-results::-webkit-scrollbar{width:4px;}
+.sym-results::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:2px;}
+
+.sym-group-label{
+  font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.1em;
+  text-transform:uppercase;padding:8px 12px 4px;
+}
+
+.sym-item{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;
+  cursor:pointer;transition:background .1s;
+  border-radius:6px;margin:0 4px;
+}
+.sym-item:hover{background:var(--bg2);}
+.sym-item.selected{background:var(--accent-glow);}
+.sym-icon{
+  width:30px;height:30px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;
+  font-family:var(--font-mono);
+}
+.sym-main{flex:1;min-width:0;}
+.sym-name{font-size:13px;font-weight:600;color:var(--text);}
+.sym-desc{font-size:10px;color:var(--text3);margin-top:1px;}
+.sym-right{text-align:right;flex-shrink:0;}
+.sym-price{font-size:12px;font-weight:600;font-family:var(--font-mono);color:var(--text);}
+.sym-chg{font-size:10px;font-family:var(--font-mono);margin-top:1px;}
+.sym-broker-tag{
+  font-size:9px;font-family:var(--font-mono);color:var(--text3);
+  background:var(--bg2);border:1px solid var(--border);
+  padding:2px 6px;border-radius:4px;margin-top:3px;
+  display:inline-block;
+}
+
+.sym-empty{padding:20px;text-align:center;color:var(--text3);font-size:12px;}
+
+.sym-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 12px;border-top:1px solid var(--border);
+  font-size:10px;color:var(--text3);
+}
+.sym-footer-count{font-family:var(--font-mono);}
+.sym-footer-hint{display:flex;align-items:center;gap:8px;}
+.sym-hint-key{
+  background:var(--bg2);border:1px solid rgba(255,255,255,.08);
+  padding:2px 5px;border-radius:3px;font-family:var(--font-mono);font-size:9px;color:var(--text3);
+}
+
+/* ── INTERVAL SELECT ── */
+.interval-wrap{position:relative;}
+.interval-trigger{
+  display:flex;align-items:center;gap:7px;
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:0 10px;height:36px;
+  cursor:pointer;transition:border-color .15s;min-width:80px;
+}
+.interval-trigger.open{border-color:var(--accent);}
+.interval-trigger:hover{border-color:rgba(255,255,255,.22);}
+.interval-label{font-size:13px;font-weight:600;color:var(--text);font-family:var(--font-mono);flex:1;}
+.interval-arrow{width:10px;height:10px;stroke:var(--text3);fill:none;stroke-width:2.5;transition:transform .18s;}
+.interval-arrow.rotated{transform:rotate(180deg);}
+
+.interval-dropdown{
+  position:absolute;top:calc(100% + 6px);left:0;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--radius-lg);box-shadow:0 8px 24px rgba(0,0,0,.5);
+  z-index:500;display:none;overflow:hidden;width:200px;
+}
+.interval-dropdown.open{display:block;}
+
+.intv-group-lbl{
+  font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.1em;
+  text-transform:uppercase;padding:10px 12px 5px;
+}
+.intv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 8px 8px;}
+.intv-btn{
+  display:flex;align-items:center;justify-content:center;
+  padding:8px 4px;border-radius:6px;font-size:11px;font-weight:600;
+  font-family:var(--font-mono);color:var(--text2);cursor:pointer;
+  border:1px solid transparent;background:transparent;
+  transition:all .12s;
+}
+.intv-btn:hover{background:var(--bg2);color:var(--text);}
+.intv-btn.active{background:var(--accent-dim);color:var(--accent);border-color:rgba(0,196,161,.3);}
+.intv-divider{height:1px;background:var(--border);margin:4px 8px;}
+</style>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+<div class="demo-wrap">
+
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="#0a1a17"><path d="M10 2L3 6v8l7 4 7-4V6L10 2zm0 2.2l5 2.85v5.9L10 15.8 5 12.95V7.05L10 4.2z"/></svg>
+      </div>
+      <div>
+        <div class="logo-name">OCLAIR</div>
+        <div class="logo-sub" style="font-size:10px;color:#65676b;font-family:'JetBrains Mono',monospace;letter-spacing:.05em;">AI Trading Intelligence</div>
+      </div>
+    </div>
+
+    <div class="tb-center">
+      <button class="tb-nav-btn active">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+        Overview
+      </button>
+
+      <div class="sym-search-wrap" id="symWrap">
+        <div class="sym-search-trigger" id="symTrigger">
+          <svg class="sym-trigger-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><line x1="10.5" y1="10.5" x2="14" y2="14" stroke-linecap="round"/></svg>
+          <input class="sym-trigger-input" id="symInput" placeholder="Search symbol…" autocomplete="off" spellcheck="false"/>
+          <div class="sym-trigger-right">
+            <span class="sym-kbd" id="selectedSymbol" style="color:var(--accent);background:var(--accent-dim);border-color:rgba(0,196,161,.3);display:none;"></span>
+            <svg class="sym-caret" id="symCaret" viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4"/></svg>
+          </div>
+        </div>
+
+        <div class="sym-dropdown" id="symDropdown">
+          <div class="sym-cat-bar" id="catBar">
+            <button class="sym-cat active" data-cat="all">
+              <span class="sym-cat-dot" style="background:#8a8d91;"></span> All
+            </button>
+            <button class="sym-cat" data-cat="forex">
+              <span class="sym-cat-dot" style="background:#1877f2;"></span> Forex
+            </button>
+            <button class="sym-cat" data-cat="crypto">
+              <span class="sym-cat-dot" style="background:#e8a317;"></span> Crypto
+            </button>
+            <button class="sym-cat" data-cat="indices">
+              <span class="sym-cat-dot" style="background:#9c5cf7;"></span> Indices
+            </button>
+            <button class="sym-cat" data-cat="commodities">
+              <span class="sym-cat-dot" style="background:#42b883;"></span> Commodities
+            </button>
+            <button class="sym-cat" data-cat="stocks">
+              <span class="sym-cat-dot" style="background:#e41e3f;"></span> Stocks
+            </button>
+          </div>
+
+          <div class="sym-broker-bar" id="brokerBar">
+            <div class="broker-chip active" data-broker="all">
+              <span class="broker-dot" style="background:#8a8d91;"></span> All Brokers
+            </div>
+            <div class="broker-chip" data-broker="MT4">
+              <span class="broker-dot" style="background:#1877f2;"></span> MT4
+            </div>
+            <div class="broker-chip" data-broker="MT5">
+              <span class="broker-dot" style="background:#00c4a1;"></span> MT5
+            </div>
+            <div class="broker-chip" data-broker="cTrader">
+              <span class="broker-dot" style="background:#9c5cf7;"></span> cTrader
+            </div>
+            <div class="broker-chip" data-broker="Binance">
+              <span class="broker-dot" style="background:#e8a317;"></span> Binance
+            </div>
+            <div class="broker-chip" data-broker="OANDA">
+              <span class="broker-dot" style="background:#42b883;"></span> OANDA
+            </div>
+          </div>
+
+          <div class="sym-results" id="symResults"></div>
+
+          <div class="sym-footer">
+            <span class="sym-footer-count" id="resultCount">0 symbols</span>
+            <div class="sym-footer-hint">
+              <span class="sym-hint-key">↑↓</span> navigate
+              <span class="sym-hint-key">↵</span> select
+              <span class="sym-hint-key">esc</span> close
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="interval-wrap" id="intvWrap">
+        <div class="interval-trigger" id="intvTrigger">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" style="width:13px;height:13px;stroke:var(--text3);flex-shrink:0;"><circle cx="7" cy="7" r="5.5"/><path d="M7 4v3l2 1.5" stroke-linecap="round"/></svg>
+          <span class="interval-label" id="intvLabel">4H</span>
+          <svg class="interval-arrow" id="intvArrow" viewBox="0 0 10 10"><polyline points="1,3 5,7 9,3"/></svg>
+        </div>
+
+        <div class="interval-dropdown" id="intvDropdown">
+          <div class="intv-group-lbl">Minutes</div>
+          <div class="intv-grid">
+            <div class="intv-btn" data-v="1m">1m</div>
+            <div class="intv-btn" data-v="3m">3m</div>
+            <div class="intv-btn" data-v="5m">5m</div>
+            <div class="intv-btn" data-v="15m">15m</div>
+            <div class="intv-btn" data-v="30m">30m</div>
+            <div class="intv-btn" data-v="45m">45m</div>
+          </div>
+          <div class="intv-divider"></div>
+          <div class="intv-group-lbl">Hours</div>
+          <div class="intv-grid">
+            <div class="intv-btn" data-v="1H">1H</div>
+            <div class="intv-btn" data-v="2H">2H</div>
+            <div class="intv-btn active" data-v="4H">4H</div>
+            <div class="intv-btn" data-v="6H">6H</div>
+            <div class="intv-btn" data-v="8H">8H</div>
+            <div class="intv-btn" data-v="12H">12H</div>
+          </div>
+          <div class="intv-divider"></div>
+          <div class="intv-group-lbl">Daily +</div>
+          <div class="intv-grid">
+            <div class="intv-btn" data-v="1D">1D</div>
+            <div class="intv-btn" data-v="3D">3D</div>
+            <div class="intv-btn" data-v="1W">1W</div>
+            <div class="intv-btn" data-v="2W">2W</div>
+            <div class="intv-btn" data-v="1M">1M</div>
+            <div class="intv-btn" data-v="3M">3M</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="tb-nav-btn">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><path d="M13 4L6 11L3 8"/></svg>
+        Approvals
+      </button>
+      <button class="tb-nav-btn">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><rect x="1" y="3" width="14" height="11" rx="1.5"/><path d="M1 7h14"/></svg>
+        Trades
+      </button>
+      <button class="tb-nav-btn">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;"><rect x="2" y="9" width="3" height="5" rx=".5"/><rect x="6.5" y="5" width="3" height="9" rx=".5"/><rect x="11" y="2" width="3" height="12" rx=".5"/></svg>
+        Analytics
+      </button>
+    </div>
+
+    <div class="tb-right">
+      <div class="live-pill">
+        <div class="live-dot"></div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;">London · 14:22</span>
+      </div>
+      <div class="kill-btn">
+        <div class="kill-dot"></div> Kill Switch
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:24px;color:var(--text3);font-size:12px;border-bottom:1px solid var(--border);">
+    ↑ Drop-in topbar replacement — symbol search + interval dropdown replace <em>Overview</em> and <em>Signals</em> positions. Click the search box or interval to try them.
+  </div>
+
+  <div class="components-area">
+
+    <div class="component-block">
+      <div class="component-label">Symbol Search — standalone</div>
+      <div class="sym-search-wrap" id="symWrap2">
+        <div class="sym-search-trigger" id="symTrigger2">
+          <svg class="sym-trigger-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><line x1="10.5" y1="10.5" x2="14" y2="14" stroke-linecap="round"/></svg>
+          <input class="sym-trigger-input" id="symInput2" placeholder="Search symbol, broker…" autocomplete="off" spellcheck="false"/>
+          <div class="sym-trigger-right">
+            <span class="sym-kbd" id="selectedSymbol2" style="color:var(--accent);background:var(--accent-dim);border-color:rgba(0,196,161,.3);display:none;"></span>
+            <svg class="sym-caret" id="symCaret2" viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4"/></svg>
+          </div>
+        </div>
+        <div class="sym-dropdown" id="symDropdown2">
+          <div class="sym-cat-bar" id="catBar2">
+            <button class="sym-cat active" data-cat="all">
+              <span class="sym-cat-dot" style="background:#8a8d91;"></span> All
+            </button>
+            <button class="sym-cat" data-cat="forex">
+              <span class="sym-cat-dot" style="background:#1877f2;"></span> Forex
+            </button>
+            <button class="sym-cat" data-cat="crypto">
+              <span class="sym-cat-dot" style="background:#e8a317;"></span> Crypto
+            </button>
+            <button class="sym-cat" data-cat="indices">
+              <span class="sym-cat-dot" style="background:#9c5cf7;"></span> Indices
+            </button>
+            <button class="sym-cat" data-cat="commodities">
+              <span class="sym-cat-dot" style="background:#42b883;"></span> Commodities
+            </button>
+            <button class="sym-cat" data-cat="stocks">
+              <span class="sym-cat-dot" style="background:#e41e3f;"></span> Stocks
+            </button>
+          </div>
+          <div class="sym-broker-bar" id="brokerBar2">
+            <div class="broker-chip active" data-broker="all">
+              <span class="broker-dot" style="background:#8a8d91;"></span> All Brokers
+            </div>
+            <div class="broker-chip" data-broker="MT4">
+              <span class="broker-dot" style="background:#1877f2;"></span> MT4
+            </div>
+            <div class="broker-chip" data-broker="MT5">
+              <span class="broker-dot" style="background:#00c4a1;"></span> MT5
+            </div>
+            <div class="broker-chip" data-broker="cTrader">
+              <span class="broker-dot" style="background:#9c5cf7;"></span> cTrader
+            </div>
+            <div class="broker-chip" data-broker="Binance">
+              <span class="broker-dot" style="background:#e8a317;"></span> Binance
+            </div>
+            <div class="broker-chip" data-broker="OANDA">
+              <span class="broker-dot" style="background:#42b883;"></span> OANDA
+            </div>
+          </div>
+          <div class="sym-results" id="symResults2"></div>
+          <div class="sym-footer">
+            <span class="sym-footer-count" id="resultCount2">0 symbols</span>
+            <div class="sym-footer-hint">
+              <span class="sym-hint-key">↑↓</span> navigate
+              <span class="sym-hint-key">↵</span> select
+              <span class="sym-hint-key">esc</span> close
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="component-block">
+      <div class="component-label">Interval Selector — standalone</div>
+      <div class="interval-wrap" id="intvWrap2">
+        <div class="interval-trigger" id="intvTrigger2">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" style="width:13px;height:13px;stroke:var(--text3);flex-shrink:0;"><circle cx="7" cy="7" r="5.5"/><path d="M7 4v3l2 1.5" stroke-linecap="round"/></svg>
+          <span class="interval-label" id="intvLabel2">4H</span>
+          <svg class="interval-arrow" id="intvArrow2" viewBox="0 0 10 10"><polyline points="1,3 5,7 9,3"/></svg>
+        </div>
+        <div class="interval-dropdown" id="intvDropdown2">
+          <div class="intv-group-lbl">Minutes</div>
+          <div class="intv-grid">
+            <div class="intv-btn" data-v="1m">1m</div>
+            <div class="intv-btn" data-v="3m">3m</div>
+            <div class="intv-btn" data-v="5m">5m</div>
+            <div class="intv-btn" data-v="15m">15m</div>
+            <div class="intv-btn" data-v="30m">30m</div>
+            <div class="intv-btn" data-v="45m">45m</div>
+          </div>
+          <div class="intv-divider"></div>
+          <div class="intv-group-lbl">Hours</div>
+          <div class="intv-grid">
+            <div class="intv-btn" data-v="1H">1H</div>
+            <div class="intv-btn" data-v="2H">2H</div>
+            <div class="intv-btn active" data-v="4H">4H</div>
+            <div class="intv-btn" data-v="6H">6H</div>
+            <div class="intv-btn" data-v="8H">8H</div>
+            <div class="intv-btn" data-v="12H">12H</div>
+          </div>
+          <div class="intv-divider"></div>
+          <div class="intv-group-lbl">Daily +</div>
+          <div class="intv-grid">
+            <div class="intv-btn" data-v="1D">1D</div>
+            <div class="intv-btn" data-v="3D">3D</div>
+            <div class="intv-btn" data-v="1W">1W</div>
+            <div class="intv-btn" data-v="2W">2W</div>
+            <div class="intv-btn" data-v="1M">1M</div>
+            <div class="intv-btn" data-v="3M">3M</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SYMBOLS = [
+  {sym:'EUR/USD',desc:'Euro / US Dollar',cat:'forex',broker:'MT4',owner:'IC Markets',price:'1.0842',chg:'-0.32',icon:'EUR',iconBg:'#blue-dim',iconColor:'#1877f2'},
+  {sym:'GBP/USD',desc:'British Pound / US Dollar',cat:'forex',broker:'MT4',owner:'Pepperstone',price:'1.2634',chg:'-0.18',icon:'GBP',iconBg:'rgba(24,119,242,.12)',iconColor:'#1877f2'},
+  {sym:'USD/JPY',desc:'US Dollar / Japanese Yen',cat:'forex',broker:'MT5',owner:'XM Group',price:'151.42',chg:'+0.29',icon:'JPY',iconBg:'rgba(24,119,242,.12)',iconColor:'#1877f2'},
+  {sym:'AUD/USD',desc:'Australian Dollar / US Dollar',cat:'forex',broker:'OANDA',owner:'OANDA Corp',price:'0.6521',chg:'-0.41',icon:'AUD',iconBg:'rgba(24,119,242,.12)',iconColor:'#1877f2'},
+  {sym:'USD/CAD',desc:'US Dollar / Canadian Dollar',cat:'forex',broker:'OANDA',owner:'OANDA Corp',price:'1.3681',chg:'+0.15',icon:'CAD',iconBg:'rgba(24,119,242,.12)',iconColor:'#1877f2'},
+  {sym:'EUR/GBP',desc:'Euro / British Pound',cat:'forex',broker:'cTrader',owner:'FxPro',price:'0.8574',chg:'-0.08',icon:'EUR',iconBg:'rgba(24,119,242,.12)',iconColor:'#1877f2'},
+  {sym:'BTC/USDT',desc:'Bitcoin / Tether',cat:'crypto',broker:'Binance',owner:'Binance Global',price:'$68,420',chg:'+2.14',icon:'BTC',iconBg:'rgba(232,163,23,.15)',iconColor:'#e8a317'},
+  {sym:'ETH/USDT',desc:'Ethereum / Tether',cat:'crypto',broker:'Binance',owner:'Binance Global',price:'$3,541',chg:'+1.87',icon:'ETH',iconBg:'rgba(232,163,23,.15)',iconColor:'#e8a317'},
+  {sym:'SOL/USDT',desc:'Solana / Tether',cat:'crypto',broker:'Binance',owner:'Binance Global',price:'$142.80',chg:'-1.22',icon:'SOL',iconBg:'rgba(232,163,23,.15)',iconColor:'#e8a317'},
+  {sym:'BNB/USDT',desc:'BNB / Tether',cat:'crypto',broker:'Binance',owner:'Binance Global',price:'$582',chg:'+0.91',icon:'BNB',iconBg:'rgba(232,163,23,.15)',iconColor:'#e8a317'},
+  {sym:'XRP/USDT',desc:'Ripple / Tether',cat:'crypto',broker:'MT5',owner:'BlackBull',price:'$0.612',chg:'+3.40',icon:'XRP',iconBg:'rgba(232,163,23,.15)',iconColor:'#e8a317'},
+  {sym:'NAS100',desc:'Nasdaq 100 Index',cat:'indices',broker:'MT4',owner:'IC Markets',price:'18,224',chg:'+0.55',icon:'NAS',iconBg:'rgba(156,92,247,.15)',iconColor:'#9c5cf7'},
+  {sym:'US500',desc:'S&P 500 Index',cat:'indices',broker:'MT4',owner:'Pepperstone',price:'5,204',chg:'+0.32',icon:'SPX',iconBg:'rgba(156,92,247,.15)',iconColor:'#9c5cf7'},
+  {sym:'UK100',desc:'FTSE 100 Index',cat:'indices',broker:'MT5',owner:'IG Group',price:'8,310',chg:'-0.14',icon:'UKX',iconBg:'rgba(156,92,247,.15)',iconColor:'#9c5cf7'},
+  {sym:'GER40',desc:'DAX 40 Index',cat:'indices',broker:'cTrader',owner:'FxPro',price:'17,910',chg:'+0.44',icon:'DAX',iconBg:'rgba(156,92,247,.15)',iconColor:'#9c5cf7'},
+  {sym:'JP225',desc:'Nikkei 225 Index',cat:'indices',broker:'MT5',owner:'XM Group',price:'38,820',chg:'+1.10',icon:'NK2',iconBg:'rgba(156,92,247,.15)',iconColor:'#9c5cf7'},
+  {sym:'XAU/USD',desc:'Gold Spot / US Dollar',cat:'commodities',broker:'MT4',owner:'IC Markets',price:'$2,318',chg:'+0.74',icon:'XAU',iconBg:'rgba(66,184,131,.15)',iconColor:'#42b883'},
+  {sym:'XAG/USD',desc:'Silver Spot / US Dollar',cat:'commodities',broker:'MT5',owner:'Pepperstone',price:'$27.40',chg:'+1.02',icon:'XAG',iconBg:'rgba(66,184,131,.15)',iconColor:'#42b883'},
+  {sym:'USOIL',desc:'US Crude Oil WTI',cat:'commodities',broker:'MT4',owner:'IC Markets',price:'$83.12',chg:'-0.88',icon:'OIL',iconBg:'rgba(66,184,131,.15)',iconColor:'#42b883'},
+  {sym:'AAPL',desc:'Apple Inc.',cat:'stocks',broker:'MT5',owner:'IG Group',price:'$169.50',chg:'-0.52',icon:'AAPL',iconBg:'rgba(228,30,63,.12)',iconColor:'#e41e3f'},
+  {sym:'TSLA',desc:'Tesla Inc.',cat:'stocks',broker:'MT5',owner:'Saxo Bank',price:'$172.30',chg:'+1.84',icon:'TSLA',iconBg:'rgba(228,30,63,.12)',iconColor:'#e41e3f'},
+  {sym:'NVDA',desc:'Nvidia Corporation',cat:'stocks',broker:'MT5',owner:'IG Group',price:'$874',chg:'+2.71',icon:'NVDA',iconBg:'rgba(228,30,63,.12)',iconColor:'#e41e3f'},
+];
+
+function buildSearch(inputId, dropdownId, catBarId, brokerBarId, resultsId, countId, caretId, selectedId) {
+  const input = document.getElementById(inputId);
+  const dropdown = document.getElementById(dropdownId);
+  const catBar = document.getElementById(catBarId);
+  const brokerBar = document.getElementById(brokerBarId);
+  const results = document.getElementById(resultsId);
+  const count = document.getElementById(countId);
+  const caret = document.getElementById(caretId);
+  const selectedLbl = document.getElementById(selectedId);
+
+  let activeCat = 'all';
+  let activeBroker = 'all';
+  let query = '';
+  let focusIdx = -1;
+  let isOpen = false;
+  let filteredSyms = [];
+
+  const catColors = {forex:'#1877f2',crypto:'#e8a317',indices:'#9c5cf7',commodities:'#42b883',stocks:'#e41e3f'};
+
+  function open() {
+    isOpen = true;
+    dropdown.classList.add('open');
+    caret.classList.add('rotated');
+    render();
+  }
+  function close() {
+    isOpen = false;
+    dropdown.classList.remove('open');
+    caret.classList.remove('rotated');
+    focusIdx = -1;
+  }
+
+  function render() {
+    const q = query.toLowerCase();
+    filteredSyms = SYMBOLS.filter(s => {
+      const catMatch = activeCat === 'all' || s.cat === activeCat;
+      const brokerMatch = activeBroker === 'all' || s.broker === activeBroker;
+      const qMatch = !q || s.sym.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.broker.toLowerCase().includes(q) || s.owner.toLowerCase().includes(q);
+      return catMatch && brokerMatch && qMatch;
+    });
+
+    count.textContent = filteredSyms.length + ' symbol' + (filteredSyms.length !== 1 ? 's' : '');
+
+    if (!filteredSyms.length) {
+      results.innerHTML = '<div class="sym-empty">No symbols found</div>';
+      return;
+    }
+
+    const grouped = {};
+    filteredSyms.forEach(s => {
+      if (!grouped[s.cat]) grouped[s.cat] = [];
+      grouped[s.cat].push(s);
+    });
+
+    const catLabels = {forex:'Forex',crypto:'Crypto',indices:'Indices',commodities:'Commodities',stocks:'Stocks'};
+    let html = '';
+    let absIdx = 0;
+
+    Object.keys(grouped).forEach(cat => {
+      if (activeCat === 'all') html += `<div class="sym-group-label" style="color:${catColors[cat] || '#65676b'};">${catLabels[cat] || cat}</div>`;
+      grouped[cat].forEach(s => {
+        const chgNum = parseFloat(s.chg);
+        const chgColor = chgNum > 0 ? '#42b883' : chgNum < 0 ? '#e41e3f' : '#65676b';
+        const chgPrefix = chgNum > 0 ? '+' : '';
+        const isFocused = focusIdx === absIdx;
+        html += `<div class="sym-item${isFocused ? ' selected':''}" data-idx="${absIdx}" onclick="selectSym('${s.sym}','${inputId}','${selectedId}','${dropdownId}','${caretId}')">
+          <div class="sym-icon" style="background:${s.iconBg};color:${s.iconColor};">${s.icon.substring(0,3)}</div>
+          <div class="sym-main">
+            <div class="sym-name">${highlight(s.sym, q)}</div>
+            <div class="sym-desc">${s.desc} <span class="sym-broker-tag">${s.broker} · ${s.owner}</span></div>
+          </div>
+          <div class="sym-right">
+            <div class="sym-price">${s.price}</div>
+            <div class="sym-chg" style="color:${chgColor};">${chgPrefix}${s.chg}%</div>
+          </div>
+        </div>`;
+        absIdx++;
+      });
+    });
+
+    results.innerHTML = html;
+  }
+
+  function highlight(text, q) {
+    if (!q) return text;
+    const idx = text.toLowerCase().indexOf(q);
+    if (idx === -1) return text;
+    return text.substring(0, idx) + `<span style="color:var(--accent);">${text.substring(idx, idx+q.length)}</span>` + text.substring(idx+q.length);
+  }
+
+  input.addEventListener('focus', () => { if (!isOpen) open(); });
+  input.addEventListener('click', () => { if (!isOpen) open(); });
+  input.addEventListener('input', () => { query = input.value; focusIdx = -1; if (!isOpen) open(); render(); });
+
+  input.addEventListener('keydown', e => {
+    if (!isOpen) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); focusIdx = Math.min(focusIdx+1, filteredSyms.length-1); render(); scrollFocused(resultsId); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); focusIdx = Math.max(focusIdx-1, -1); render(); scrollFocused(resultsId); }
+    else if (e.key === 'Enter' && focusIdx >= 0) { e.preventDefault(); const s = filteredSyms[focusIdx]; if(s) selectSym(s.sym, inputId, selectedId, dropdownId, caretId); }
+    else if (e.key === 'Escape') { close(); input.blur(); }
+  });
+
+  catBar.querySelectorAll('.sym-cat').forEach(btn => {
+    btn.addEventListener('click', () => {
+      catBar.querySelectorAll('.sym-cat').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCat = btn.dataset.cat;
+      focusIdx = -1;
+      render();
+    });
+  });
+
+  brokerBar.querySelectorAll('.broker-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      brokerBar.querySelectorAll('.broker-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeBroker = chip.dataset.broker;
+      focusIdx = -1;
+      render();
+    });
+  });
+
+  document.addEventListener('click', e => {
+    if (isOpen && !document.getElementById(dropdownId).contains(e.target) && e.target !== input) close();
+  });
+
+  render();
+}
+
+function scrollFocused(resultsId) {
+  const r = document.getElementById(resultsId);
+  const sel = r.querySelector('.selected');
+  if (sel) sel.scrollIntoView({block:'nearest'});
+}
+
+function selectSym(sym, inputId, selectedId, dropdownId, caretId) {
+  const input = document.getElementById(inputId);
+  const selectedLbl = document.getElementById(selectedId);
+  input.value = sym;
+  input.placeholder = 'Search symbol…';
+  selectedLbl.textContent = sym;
+  selectedLbl.style.display = 'inline-flex';
+  document.getElementById(dropdownId).classList.remove('open');
+  document.getElementById(caretId).classList.remove('rotated');
+}
+
+function buildInterval(triggerId, dropdownId, arrowId, labelId) {
+  const trigger = document.getElementById(triggerId);
+  const dropdown = document.getElementById(dropdownId);
+  const arrow = document.getElementById(arrowId);
+  const label = document.getElementById(labelId);
+  let open = false;
+
+  trigger.addEventListener('click', e => {
+    e.stopPropagation();
+    open = !open;
+    dropdown.classList.toggle('open', open);
+    arrow.classList.toggle('rotated', open);
+  });
+
+  dropdown.querySelectorAll('.intv-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      dropdown.querySelectorAll('.intv-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      label.textContent = btn.dataset.v;
+      open = false;
+      dropdown.classList.remove('open');
+      arrow.classList.remove('rotated');
+    });
+  });
+
+  document.addEventListener('click', e => {
+    if (open && !dropdown.contains(e.target) && e.target !== trigger) {
+      open = false;
+      dropdown.classList.remove('open');
+      arrow.classList.remove('rotated');
+    }
+  });
+}
+
+buildSearch('symInput','symDropdown','catBar','brokerBar','symResults','resultCount','symCaret','selectedSymbol');
+buildSearch('symInput2','symDropdown2','catBar2','brokerBar2','symResults2','resultCount2','symCaret2','selectedSymbol2');
+buildInterval('intvTrigger','intvDropdown','intvArrow','intvLabel');
+buildInterval('intvTrigger2','intvDropdown2','intvArrow2','intvLabel2');
+</script>

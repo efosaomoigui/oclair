@@ -1,0 +1,48 @@
+# OCLAIR ALL-IN-ONE COMMAND CENTER
+version: '3.8'
+
+services:
+  # --- Mandatory Intelligence Storage ---
+  oclair-db:
+    image: postgres:16-alpine
+    container_name: oclair-db
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=oclair_db
+    volumes:
+      - oclair_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d oclair_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # --- OCLAIR AI HUD & PLATFORM ---
+  oclair-app:
+    build: .
+    container_name: oclair-app
+    ports:
+      - "5001:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=postgresql://postgres:postgres@oclair-db:5432/oclair_db?schema=public
+    depends_on:
+      oclair-db:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  oclair_data:

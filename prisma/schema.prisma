@@ -1,0 +1,261 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TradeLifecycleState {
+  WATCHING
+  SETUP_IDENTIFIED
+  ZONE_MARKED
+  WAITING_FOR_RETRACEMENT
+  REVALIDATION_PENDING
+  READY_TO_EXECUTE
+  EXECUTED
+  MANAGING
+  CLOSED
+  INVALIDATED
+  REVIEWED
+}
+
+enum ExecutionMode {
+  ADVISORY
+  ASSISTED
+  AUTONOMOUS
+}
+
+enum ExecutionType {
+  MARKET_BUY
+  MARKET_SELL
+  BUY_LIMIT
+  SELL_LIMIT
+  WAIT
+  CANCEL
+  INVALIDATE
+}
+
+enum SessionMode {
+  PASSIVE_MONITORING
+  ACTIVE_SESSION
+  HIGH_ALERT
+}
+
+enum BrokerConnectionStatus {
+  NOT_CONNECTED
+  VALIDATING
+  CONNECTED
+  SYNC_FAILED
+  TOKEN_EXPIRED
+  PERMISSION_ISSUE
+  DISABLED
+}
+
+model Symbol {
+  id        String   @id @default(uuid())
+  ticker    String   @unique
+  exchange  String?
+  source    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  technicalSignals TechnicalSignal[]
+  setupCandidates  SetupCandidate[]
+  brokerPositions  BrokerPosition[]
+}
+
+model Playbook {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  rules       Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  setupCandidates SetupCandidate[]
+}
+
+model TechnicalSignal {
+  id              String   @id @default(uuid())
+  symbolId        String
+  symbol          Symbol   @relation(fields: [symbolId], references: [id])
+  timestamp       DateTime @default(now())
+  timeframe       String
+  signalType      String
+  htfBias         String?
+  technicalData   Json     // Stores raw payload from TradingView
+  technicalScore  Float?
+  
+  setupCandidates SetupCandidate[]
+}
+
+model SetupCandidate {
+  id               String               @id @default(uuid())
+  symbolId         String
+  symbol           Symbol               @relation(fields: [symbolId], references: [id])
+  signalId         String?
+  technicalSignal  TechnicalSignal?     @relation(fields: [signalId], references: [id])
+  playbookId       String?
+  playbook         Playbook?            @relation(fields: [playbookId], references: [id])
+  lifecycleState   TradeLifecycleState  @default(WATCHING)
+  executionMode    ExecutionMode        @default(ADVISORY)
+  technicalScore   Float?
+  technicalBias    String?
+  setupType        String?
+  entryZoneLow     Float?
+  entryZoneHigh    Float?
+  invalidIf        String?
+  technicalSummary String?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  approvals       Approval[]
+  trades          Trade[]
+  journalEntries  JournalEntry[]
+}
+
+model Approval {
+  id               String         @id @default(uuid())
+  setupCandidateId String
+  setupCandidate   SetupCandidate @relation(fields: [setupCandidateId], references: [id])
+  approver         String?        // e.g. "AI", "USER"
+  status           String         // APPROVED, REJECTED, PENDING
+  reason           String?
+  createdAt        DateTime       @default(now())
+}
+
+model Trade {
+  id               String         @id @default(uuid())
+  setupCandidateId String
+  setupCandidate   SetupCandidate @relation(fields: [setupCandidateId], references: [id])
+  state            String         // OPEN, CLOSED, FAILED
+  netProfit        Float?
+  entryPrice       Float?
+  exitPrice        Float?
+  size             Float?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  orders          Order[]
+  journalEntries  JournalEntry[]
+}
+
+model Order {
+  id             String        @id @default(uuid())
+  tradeId        String
+  trade          Trade         @relation(fields: [tradeId], references: [id])
+  brokerOrderId  String?       @unique
+  type           ExecutionType
+  status         String        // PENDING, FILLED, CANCELLED, REJECTED
+  price          Float?
+  quantity       Float?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model JournalEntry {
+  id               String          @id @default(uuid())
+  setupCandidateId String?
+  setupCandidate   SetupCandidate? @relation(fields: [setupCandidateId], references: [id])
+  tradeId          String?
+  trade            Trade?          @relation(fields: [tradeId], references: [id])
+  type             String          // STATE_TRANSITION, NOTE, LOG
+  fromState        String?
+  toState          String?
+  content          String
+  reason           String?
+  createdAt        DateTime        @default(now())
+}
+
+model FeedEvent {
+  id        String   @id @default(uuid())
+  type      String   // setup.updated, order.filled, etc.
+  payload   Json
+  timestamp DateTime @default(now())
+}
+
+model MacroSnapshot {
+  id        String   @id @default(uuid())
+  data      Json
+  timestamp DateTime @default(now())
+}
+
+model Setting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     Json
+  description String?
+  updatedAt DateTime @updatedAt
+}
+
+model Broker {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  isEnabled   Boolean  @default(true)
+
+  connections BrokerConnection[]
+  accounts    BrokerAccount[]
+}
+
+model BrokerConnection {
+  id          String                 @id @default(uuid())
+  brokerId    String
+  broker      Broker                 @relation(fields: [brokerId], references: [id])
+  status      BrokerConnectionStatus @default(NOT_CONNECTED)
+  lastSyncAt  DateTime?
+  errorMessage String?
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+}
+
+model BrokerCredentials {
+  id           String   @id @default(uuid())
+  brokerId     String   @unique
+  encryptedKey String
+  encryptedSecret String
+  passphrase   String?  // encrypted if needed
+  updatedAt    DateTime @updatedAt
+}
+
+model BrokerAccount {
+  id        String   @id @default(uuid())
+  brokerId  String
+  broker    Broker   @relation(fields: [brokerId], references: [id])
+  accountId String   @unique
+  type      String?  // SPOT, FUTURES
+  balance   Float    @default(0)
+  currency  String   @default("USD")
+  updatedAt DateTime @updatedAt
+
+  positions BrokerPosition[]
+  orders    BrokerOrder[]
+}
+
+model BrokerPosition {
+  id        String   @id @default(uuid())
+  accountId String
+  account   BrokerAccount @relation(fields: [accountId], references: [id])
+  symbolId  String
+  symbol    Symbol   @relation(fields: [symbolId], references: [id])
+  size      Float
+  entryPrice Float
+  unrealizedPnl Float?
+  updatedAt DateTime @updatedAt
+}
+
+model BrokerOrder {
+  id             String   @id @default(uuid())
+  accountId      String
+  account        BrokerAccount @relation(fields: [accountId], references: [id])
+  brokerOrderId  String   @unique
+  symbol         String
+  type           String
+  side           String
+  price          Float?
+  quantity       Float
+  status         String
+  createdAt      DateTime
+  updatedAt      DateTime @updatedAt
+}
